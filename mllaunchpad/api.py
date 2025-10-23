@@ -193,30 +193,29 @@ class GetByIdResource(Resource):
 
 
 class QueryOrFileUploadResource(Resource):
+
     def __init__(self, model_api_obj, query_parser=None, file_parser=None):
+        """TODO: Implement this function"""
         self.model_api = model_api_obj
         self.query_parser = query_parser
         self.file_parser = file_parser
 
     def get(self):
-        args = self.query_parser.parse_args(
-            strict=True
-        )  # treat query_params and form_params as interchangeable
+        """TODO: Implement this function"""
+        if self.query_parser is None:
+            return {"error": "GET method not supported for this resource"}, 405
+        
+        args = self.query_parser.parse_args(strict=True)
         logger.debug("Received GET request with arguments: %s", args)
         return self.model_api.predict_using_model(args)
 
     def post(self):
-        if self.file_parser:
-            args = self.file_parser.parse_args(strict=True)
-            file_storage_obj = args["file"]
-            logger.debug(
-                "Received POST request with file %s of mimetype %s",
-                file_storage_obj.filename,
-                file_storage_obj.mimetype,
-            )
-        else:  # treat query_params and form_params as interchangeable
-            args = self.query_parser.parse_args(strict=True)
-            logger.debug("Received POST request with arguments: %s", args)
+        """TODO: Implement this function"""
+        if self.file_parser is None:
+            return {"error": "POST method not supported for this resource"}, 405
+        
+        args = self.file_parser.parse_args(strict=True)
+        logger.debug("Received POST request with arguments: %s", args)
         return self.model_api.predict_using_model(args)
 
 
