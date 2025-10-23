@@ -385,15 +385,12 @@ class ModelApi:
 
     @staticmethod
     def _init_datasources(config):
-        logger.info("Initializing datasources...")
-        dso, dsi = resource.create_data_sources_and_sinks(
-            config, tags="predict"
-        )
-        logger.info(
-            "%s datasource(s) initialized: %s", len(dso), list(dso.keys())
-        )
         logger.info(
             "%s datasink(s) initialized: %s", len(dsi), list(dsi.keys())
+        )
+        logger.info("Initializing datasources...")
+        logger.info(
+            "%s datasource(s) initialized: %s", len(dso), list(dso.keys())
         )
         if config["api"].get("preload_datasources"):
             logger.info("Preloading datasources...")
@@ -401,6 +398,9 @@ class ModelApi:
                 _ = ds.get_dataframe()
 
         return dso, dsi
+        dso, dsi = resource.create_data_sources_and_sinks(
+            config, tags="predict"
+        )
 
     @staticmethod
     def _load_model(model_store, model_config):
