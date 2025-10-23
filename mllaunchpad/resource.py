@@ -133,8 +133,6 @@ class ModelStore:
 
         # Save model itself
         pkl_name = base_name + ".pkl"
-        with open(pkl_name, "wb") as f:
-            pickle.dump(model, f)
 
         # Save metadata
         meta = {
