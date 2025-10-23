@@ -112,61 +112,6 @@ class ModelStore:
             )
             shutil.copy(file, os.path.join(backup_dir, new_file_name))
 
-    def dump_trained_model(self, complete_conf, model, metrics):
-        """Save a model object in the model store. Some metadata will also
-        be saved along the model, including the metrics which is the second parameter.
-
-        Params:
-            model_conf:  the config dict of our model
-            model:       the model object to store
-            metrics:     metrics dictionary
-
-        Returns:
-            Nothing
-        """
-        model_conf = complete_conf["model"]
-        base_name = self._get_model_base_name(model_conf)
-        self._ensure_location()
-
-        # Check if exists and backup if it does
-        self._backup_old_model(base_name)
-
-        # Save model itself
-        pkl_name = base_name + ".pkl"
-        with open(pkl_name, "wb") as f:
-            pickle.dump(model, f)
-
-        # Save metadata
-        meta = {
-            "name": model_conf["name"],
-            "version": model_conf["version"],
-            "created": datetime.now().strftime(DATE_FORMAT),
-            "created_by": getpass.getuser(),
-            "system": {
-                "mllaunchpad_version": mllp.__version__,
-                "platform": platform.platform(),
-                "host": socket.getfqdn(),
-                "host_ip": socket.gethostbyname(socket.getfqdn()),
-                "python": sys.version,
-                "packages": subprocess.getoutput(
-                    "{} -m pip freeze".format(sys.executable)
-                ).splitlines(),
-            },
-            "train_report": self.train_report,
-            "metrics": metrics,
-            "metrics_history": {datetime.now().strftime(DATE_FORMAT): metrics},
-            "config_snapshot": complete_conf,
-        }
-        if "api" in complete_conf:  # API is optional
-            meta["api_base_url"] = mllp.api.get_api_base_url(complete_conf)
-
-        # Add all extra and non-colliding keys in model: section
-        for key, val in model_conf.items():
-            if key not in meta and key != "module":
-                meta[key] = val
-
-        self._dump_metadata(base_name, meta)
-
     def load_trained_model(self, model_conf):
         """Load a model object from the model store. Some metadata will also
         be loaded along the model.
