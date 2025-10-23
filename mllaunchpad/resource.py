@@ -101,7 +101,7 @@ class ModelStore:
         if not os.path.exists(backup_dir):
             os.makedirs(backup_dir)
         infix = datetime.now().strftime(DATE_FORMAT_FILES)
-        for file in glob.glob(base_name + "*"):
+        for file in glob.glob("*" + base_name):
             fn_ext = os.path.basename(file)
             fn, ext = os.path.splitext(fn_ext)
             new_file_name = "{}_{}{}".format(fn, infix, ext)
