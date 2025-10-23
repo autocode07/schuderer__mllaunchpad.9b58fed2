@@ -77,7 +77,6 @@ def _create_request_parser(resource_obj):
         resource_obj.form_params or []
     )
     added_arguments = set()
-    parser = reqparse.RequestParser(bundle_errors=True)
     for p in all_params:
         if p.name in added_arguments and not p.repeat:
             raise ValueError(
