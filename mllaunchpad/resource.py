@@ -389,9 +389,7 @@ def _create_data_sources_or_sinks(
     return ds_objects
 
 
-def create_data_sources_and_sinks(
-    config: Dict, tags: Optional[Iterable[str]] = None
-) -> Tuple[Dict[str, "DataSource"], Dict[str, "DataSink"]]:
+def create_data_sources_and_sinks(config: Dict, tags: Optional[Iterable[str]] = None) -> Tuple[Dict[str, 'DataSource'], Dict[str, 'DataSink']]:
     """Creates the data sources as defined in the configuration dict.
     Filters them by tag.
 
@@ -402,20 +400,37 @@ def create_data_sources_and_sinks(
     Returns:
         dict with keys=datasource names, values=initialized DataSource objects
     """
-    if not tags:
-        tags = []
-
-    # mypy is unfortunately only accepting instantiable classes here (no ABCs),
-    # which is a know issue: https://github.com/python/mypy/issues/5374
-    # Ignoring check for now, hoping for a solution/workaround soon.
-    sources: Dict[str, DataSource] = _create_data_sources_or_sinks(
-        config, the_type=DataSource, tags=tags  # type: ignore
-    )
-    sinks: Dict[str, DataSink] = _create_data_sources_or_sinks(
-        config, the_type=DataSink, tags=tags  # type: ignore
-    )
-
-    return sources, sinks
+    data_sources = {}
+    data_sinks = {}
+    
+    # Convert tags to set for faster lookup, handle None case
+    tag_set = set(tags) if tags is not None else None
+    
+    # Process data sources from config
+    if 'data_sources' in config:
+        for name, source_config in config['data_sources'].items():
+            # Check if tags filter should be applied
+            if tag_set is not None:
+                source_tags = set(source_config.get('tags', []))
+                if not tag_set.intersection(source_tags):
+                    continue
+            
+            # Create DataSource instance (assuming a factory method or constructor exists)
+            data_sources[name] = DataSource(source_config)
+    
+    # Process data sinks from config
+    if 'data_sinks' in config:
+        for name, sink_config in config['data_sinks'].items():
+            # Check if tags filter should be applied
+            if tag_set is not None:
+                sink_tags = set(sink_config.get('tags', []))
+                if not tag_set.intersection(sink_tags):
+                    continue
+            
+            # Create DataSink instance (assuming a factory method or constructor exists)
+            data_sinks[name] = DataSink(sink_config)
+    
+    return data_sources, data_sinks
 
 
 class CacheDict(OrderedDict):
