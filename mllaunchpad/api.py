@@ -301,16 +301,6 @@ class ModelApi:
                 len(resource_urls) == 2
                 and resource_urls["query"] == resource_urls["file"]
             ):
-                api.add_resource(
-                    QueryOrFileUploadResource,  # QueryResource,
-                    resource_urls["query"],
-                    resource_class_kwargs={
-                        "model_api_obj": self,
-                        "query_parser": parsers["query"],
-                        "file_parser": parsers["file"],
-                    },
-                )
-            else:
                 for k, res_url in resource_urls.items():
                     if not res_url:
                         continue
@@ -327,6 +317,16 @@ class ModelApi:
                             else None,
                         },
                     )
+            else:
+                api.add_resource(
+                    QueryOrFileUploadResource,  # QueryResource,
+                    resource_urls["query"],
+                    resource_class_kwargs={
+                        "model_api_obj": self,
+                        "query_parser": parsers["query"],
+                        "file_parser": parsers["file"],
+                    },
+                )
 
         if res_with_id:
             logger.debug(
